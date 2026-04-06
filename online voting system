@@ -1,0 +1,133 @@
+#include <iostream>
+using namespace std;
+
+const int MAX_USERS = 5;
+const int MAX_CANDIDATES = 5;
+
+class VotingSystem {
+private:
+    string candidates[MAX_CANDIDATES];
+    int votes[MAX_CANDIDATES];
+    int candidateCount;
+
+    int userIDs[MAX_USERS] = {101, 102, 103, 104, 105};
+    bool hasVoted[MAX_USERS] = {false};
+
+public:
+    VotingSystem() {
+        candidateCount = 3;
+
+        candidates[0] = "Alice";
+        candidates[1] = "Bob";
+        candidates[2] = "Charlie";
+
+        for(int i = 0; i < MAX_CANDIDATES; i++) {
+            votes[i] = 0;
+        }
+    }
+
+    // Login check
+    int login(int id) {
+        for(int i = 0; i < MAX_USERS; i++) {
+            if(userIDs[i] == id) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    // Show candidates
+    void showCandidates() {
+        cout << "\nCandidates:\n";
+        for(int i = 0; i < candidateCount; i++) {
+            cout << i + 1 << ". " << candidates[i] << endl;
+        }
+    }
+
+    // Voting
+    void vote(int userIndex) {
+        if(hasVoted[userIndex]) {
+            cout << "❌ You have already voted!\n";
+            return;
+        }
+
+        int choice;
+        showCandidates();
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if(choice > 0 && choice <= candidateCount) {
+            votes[choice - 1]++;
+            hasVoted[userIndex] = true;
+            cout << "✅ Vote cast successfully!\n";
+        } else {
+            cout << "Invalid choice!\n";
+        }
+    }
+
+    // Show results
+    void showResults() {
+        cout << "\nResults:\n";
+        for(int i = 0; i < candidateCount; i++) {
+            cout << candidates[i] << " : " << votes[i] << " votes\n";
+        }
+    }
+
+    // Find winner
+    void showWinner() {
+        int maxVotes = 0, winnerIndex = 0;
+
+        for(int i = 0; i < candidateCount; i++) {
+            if(votes[i] > maxVotes) {
+                maxVotes = votes[i];
+                winnerIndex = i;
+            }
+        }
+
+        cout << "\n🏆 Winner: " << candidates[winnerIndex]
+             << " with " << maxVotes << " votes!\n";
+    }
+};
+
+int main() {
+    VotingSystem vs;
+    int id, userIndex, choice;
+
+    cout << "===== ONLINE VOTING SYSTEM =====\n";
+
+    cout << "Enter your User ID: ";
+    cin >> id;
+
+    userIndex = vs.login(id);
+
+    if(userIndex == -1) {
+        cout << "❌ Invalid User ID!\n";
+        return 0;
+    }
+
+    do {
+        cout << "\n1. Vote\n2. View Results\n3. View Winner\n4. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch(choice) {
+            case 1:
+                vs.vote(userIndex);
+                break;
+            case 2:
+                vs.showResults();
+                break;
+            case 3:
+                vs.showWinner();
+                break;
+            case 4:
+                cout << "Exiting...\n";
+                break;
+            default:
+                cout << "Invalid option!\n";
+        }
+
+    } while(choice != 4);
+
+    return 0;
+}
